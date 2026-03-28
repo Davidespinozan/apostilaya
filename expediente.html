@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ApostilaYa — Estado de Expediente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ds-bg:#eef0f7; --ds-bg-deep:#0e1829;
+  --ds-panel:rgba(255,255,255,0.82); --ds-panel-strong:rgba(255,255,255,0.94);
+  --ds-ink:#0e1829; --ds-muted:#5a6478;
+  --ds-line:rgba(14,24,41,0.08); --ds-line-strong:rgba(14,24,41,0.14);
+  --ds-shadow:0 18px 40px rgba(14,24,41,0.08); --ds-shadow-strong:0 28px 60px rgba(14,24,41,0.14);
+  --ds-navy:#1a2f5a; --ds-gold:#9a7b2e; --ds-gold-light:rgba(154,123,46,0.10);
+  --ds-ok:#16a34a; --ds-warn:#9a7b2e; --ds-err:#dc2626;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden;max-width:100vw}
+body{
+  font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;color:var(--ds-ink);min-height:100dvh;
+  background:
+    radial-gradient(circle at top left,rgba(26,47,90,0.12),transparent 36%),
+    radial-gradient(circle at 85% 15%,rgba(154,123,46,0.14),transparent 28%),
+    linear-gradient(180deg,#f0f2f8 0%,var(--ds-bg) 46%,#e6e9f3 100%);
+  background-attachment:fixed;
+}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:64px;background:rgba(238,240,247,0.90);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-bottom:1px solid var(--ds-line);box-shadow:0 4px 24px rgba(14,24,41,0.05)}
+.nav-logo{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;letter-spacing:-0.03em;color:var(--ds-ink);text-decoration:none}
+.nav-logo span{color:var(--ds-gold)}
+.nav-back{font-size:13px;font-weight:600;color:var(--ds-muted);text-decoration:none;display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:12px;transition:background .15s,color .15s}
+.nav-back:hover{background:rgba(26,47,90,.07);color:var(--ds-navy)}
+@media(max-width:640px){.nav{padding:0 20px}}
+
+/* PAGE */
+.page{max-width:640px;margin:0 auto;padding:96px 24px 80px;position:relative;z-index:1}
+
+/* SEARCH */
+.search-wrap{margin-bottom:48px}
+.search-label{display:block;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ds-muted);margin-bottom:10px}
+.search-row{display:flex;gap:0;border-radius:16px;overflow:hidden;box-shadow:var(--ds-shadow)}
+.search-input{flex:1;padding:14px 20px;font-family:'IBM Plex Sans',sans-serif;font-size:14px;border:1px solid var(--ds-line-strong);border-right:none;background:rgba(255,255,255,.92);color:var(--ds-ink);outline:none;letter-spacing:.05em;transition:border-color .15s}
+.search-input:focus{border-color:var(--ds-navy)}
+.search-input::placeholder{letter-spacing:0;color:var(--ds-muted);font-weight:400}
+.search-btn{padding:14px 24px;background:var(--ds-navy);color:#fff;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:700;letter-spacing:.05em;cursor:pointer;transition:filter .15s;flex-shrink:0}
+.search-btn:hover{filter:brightness(1.15)}
+
+/* EYEBROW */
+.eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.eyebrow-line{width:20px;height:2px;background:var(--ds-gold);border-radius:99px}
+.eyebrow-text{font-size:10px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--ds-gold)}
+.eyebrow-id{margin-left:auto;font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:500;color:var(--ds-muted);letter-spacing:.05em}
+
+/* HEADER */
+.exp-header{margin-bottom:32px;padding-bottom:28px;border-bottom:1px solid var(--ds-line)}
+.exp-nombre{font-family:'Space Grotesk',sans-serif;font-size:clamp(24px,4vw,36px);font-weight:700;letter-spacing:-.02em;line-height:1.1;color:var(--ds-ink);margin-bottom:6px}
+.exp-nombre em{color:var(--ds-navy);font-style:normal}
+.exp-uni{font-size:14px;color:var(--ds-muted);margin-bottom:20px}
+.exp-pills{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 12px;border-radius:99px;border:1px solid transparent}
+.pill-active{background:rgba(26,47,90,.08);color:var(--ds-navy);border-color:rgba(26,47,90,.2)}
+.pill-done{background:#f0fdf4;color:var(--ds-ok);border-color:#bbf7d0}
+.pill-dot{width:6px;height:6px;border-radius:50%;animation:blink 1.5s infinite}
+.dot-active{background:var(--ds-gold)}
+.dot-done{background:var(--ds-ok);animation:none}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* PROGRESS */
+.progress-wrap{margin-bottom:32px}
+.progress-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.progress-lbl{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ds-muted)}
+.progress-pct{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--ds-navy)}
+.progress-bar{height:4px;background:var(--ds-line);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:var(--ds-navy);border-radius:99px;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+
+/* ETAPAS */
+.etapas{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(247,249,254,.84));border:1px solid var(--ds-line);box-shadow:var(--ds-shadow);border-radius:24px;overflow:hidden;margin-bottom:24px}
+.etapa{display:flex;align-items:flex-start;gap:14px;padding:20px 24px;border-bottom:1px solid var(--ds-line);transition:background .15s}
+.etapa:last-child{border-bottom:none}
+.etapa.e-active{background:rgba(26,47,90,.04)}
+.etapa-icon{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;margin-top:1px}
+.icon-done{background:#f0fdf4}
+.icon-active{background:rgba(26,47,90,.08)}
+.icon-pending{background:rgba(14,24,41,.05)}
+.etapa-info{flex:1}
+.etapa-h{font-size:14px;font-weight:700;color:var(--ds-ink);margin-bottom:3px}
+.etapa.e-done .etapa-h{color:var(--ds-muted)}
+.etapa-d{font-size:12px;color:var(--ds-muted);line-height:1.5}
+.etapa-nota{margin-top:10px;padding:10px 14px;background:rgba(26,47,90,.06);border-radius:10px;font-size:12px;color:var(--ds-navy);line-height:1.6;font-weight:500}
+.etapa-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.etapa-t{font-size:11px;font-weight:600;color:var(--ds-muted)}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:99px;border:1px solid transparent;white-space:nowrap}
+.badge-done{background:#f0fdf4;color:#16a34a;border-color:#bbf7d0}
+.badge-active{background:rgba(26,47,90,.08);color:var(--ds-navy);border-color:rgba(26,47,90,.2)}
+.badge-pending{background:#f8fafc;color:#64748b;border-color:#e2e8f0}
+
+/* DHL */
+.dhl-card{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(247,249,254,.84));border:1px solid var(--ds-line);box-shadow:var(--ds-shadow);border-radius:20px;padding:24px;margin-bottom:24px;display:none}
+.dhl-card.visible{display:block}
+.dhl-top{display:flex;justify-content:space-between;align-items:center}
+.dhl-lbl{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ds-muted);margin-bottom:6px}
+.dhl-num{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--ds-ink);letter-spacing:.02em}
+.dhl-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ds-navy);text-decoration:none;border-bottom:1px solid var(--ds-navy);padding-bottom:2px;transition:opacity .15s}
+.dhl-link:hover{opacity:.7}
+
+/* CONTACTO */
+.contacto-card{background:linear-gradient(180deg,rgba(255,255,255,.88),rgba(247,249,254,.80));border:1px solid var(--ds-line);box-shadow:0 8px 20px rgba(14,24,41,.05);border-radius:20px;padding:28px}
+.contacto-lbl{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ds-muted);margin-bottom:10px}
+.contacto-p{font-size:14px;color:var(--ds-muted);line-height:1.7;margin-bottom:20px}
+.btn-wpp{display:inline-flex;align-items:center;gap:10px;background:#25D366;color:#fff;padding:14px 24px;border-radius:14px;border:none;font-family:'IBM Plex Sans',sans-serif;font-size:14px;font-weight:700;text-decoration:none;box-shadow:0 12px 24px rgba(37,211,102,.22);transition:filter .15s,transform .15s;cursor:pointer}
+.btn-wpp:hover{filter:brightness(1.06);transform:translateY(-1px)}
+
+/* ESTADO VACÍO / LOADING / ERROR */
+.state-box{text-align:center;padding:80px 24px}
+.state-spinner{width:32px;height:32px;border:2px solid var(--ds-line);border-top-color:var(--ds-navy);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.state-icon{font-size:48px;margin-bottom:20px;opacity:.4}
+.state-h{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ds-ink);margin-bottom:10px}
+.state-p{font-size:14px;color:var(--ds-muted);line-height:1.7;margin-bottom:28px}
+.state-lbl{font-size:13px;font-weight:600;color:var(--ds-muted);letter-spacing:.05em;text-transform:uppercase}
+
+/* LAST UPDATE */
+.last-update{margin-top:20px;text-align:center;font-size:12px;color:var(--ds-muted)}
+
+/* INTRO HERO */
+.intro-h{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.03em;line-height:1.1;color:var(--ds-ink);margin-bottom:12px}
+.intro-h em{color:var(--ds-navy);font-style:normal}
+.intro-p{font-size:15px;color:var(--ds-muted);line-height:1.7;margin-bottom:36px}
+
+.ico{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html" class="nav-back">← Inicio</a>
+  <a href="index.html" class="nav-logo">Apostila<span>Ya</span></a>
+</nav>
+
+<div class="page">
+
+  <!-- SEARCH / INTRO -->
+  <div id="searchSection" style="display:none">
+    <div class="eyebrow" style="margin-bottom:24px">
+      <div class="eyebrow-line"></div>
+      <div class="eyebrow-text">Seguimiento</div>
+    </div>
+    <div class="intro-h">Estado de tu <em>expediente</em></div>
+    <p class="intro-p">Ingresa el ID de expediente que te compartimos por WhatsApp al confirmar tu trámite.</p>
+    <div class="search-wrap">
+      <label class="search-label">ID de expediente</label>
+      <div class="search-row">
+        <input class="search-input" id="searchInput" type="text" placeholder="Ej: EXP-2025-0047" maxlength="20">
+        <button class="search-btn" onclick="buscar()">Buscar →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loadingState" style="display:none">
+    <div class="state-box">
+      <div class="state-spinner"></div>
+      <div class="state-lbl">Consultando expediente…</div>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div id="errorState" style="display:none">
+    <div class="state-box">
+      <div class="state-icon">—</div>
+      <div class="state-h">Expediente no encontrado</div>
+      <p class="state-p">Verifica que el ID sea correcto. Si el problema persiste, contáctanos por WhatsApp.</p>
+      <a href="https://wa.me/17373683464" class="btn-wpp" target="_blank">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Contactar soporte
+      </a>
+    </div>
+  </div>
+
+  <!-- EXPEDIENTE -->
+  <div id="expSection" style="display:none">
+    <div class="exp-header">
+      <div class="eyebrow">
+        <div class="eyebrow-line"></div>
+        <div class="eyebrow-text">Expediente activo</div>
+        <div class="eyebrow-id" id="expId">—</div>
+      </div>
+      <div class="exp-nombre" id="expNombre">—</div>
+      <div class="exp-uni" id="expUni">—</div>
+      <div class="exp-pills">
+        <div class="pill pill-active" id="statusPill">
+          <div class="pill-dot dot-active" id="statusDot"></div>
+          <span id="statusTxt">En proceso</span>
+        </div>
+        <div class="pill pill-active">País destino: <span id="expPais">—</span></div>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <div class="progress-lbl">Avance del expediente</div>
+        <div class="progress-pct" id="pctTxt">0%</div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <div class="etapas" id="etapasContainer"></div>
+
+    <div class="dhl-card" id="dhlCard">
+      <div class="dhl-top">
+        <div>
+          <div class="dhl-lbl">Guía DHL</div>
+          <div class="dhl-num" id="dhlNum">—</div>
+        </div>
+        <a class="dhl-link" id="dhlLink" href="#" target="_blank">Rastrear →</a>
+      </div>
+    </div>
+
+    <div class="contacto-card">
+      <div class="contacto-lbl">¿Tienes alguna duda?</div>
+      <p class="contacto-p">Escríbenos con tu número de expediente y te respondemos en menos de una hora en horario hábil.</p>
+      <a class="btn-wpp" id="wppLink" href="https://wa.me/17373683464" target="_blank">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Escribir a soporte
+      </a>
+    </div>
+
+    <div class="last-update" id="lastUpdate"></div>
+  </div>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'https://TU_PROYECTO.supabase.co';
+const SUPABASE_ANON_KEY = 'TU_ANON_KEY';
+
+const ETAPAS = [
+  {id:1, nombre:'Documentos recibidos', desc:'XML y PDF verificados. Impresión oficial generada.', tiempo:'Día 1', emoji:'📄'},
+  {id:2, nombre:'Autenticación oficial', desc:'Firma autenticada ante la autoridad educativa federal.', tiempo:'Días 2–4', emoji:'✅'},
+  {id:3, nombre:'Apostilla SEGOB', desc:'Presentación ante Secretaría de Gobernación, CDMX.', tiempo:'Día 5', emoji:'🔏'},
+  {id:4, nombre:'Envío DHL', desc:'Título apostillado enviado a tu domicilio con rastreo.', tiempo:'Días 6–8', emoji:'📦'},
+];
+const PCT = {0:0, 1:20, 2:50, 3:80, 4:100};
+
+function show(id){document.getElementById(id).style.display=''}
+function hide(id){document.getElementById(id).style.display='none'}
+
+async function cargar(id) {
+  hide('searchSection'); hide('errorState'); hide('expSection');
+  show('loadingState');
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/expedientes?id=eq.${encodeURIComponent(id.toUpperCase())}&select=*`, {
+      headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':`Bearer ${SUPABASE_ANON_KEY}`}
+    });
+    const data = await res.json();
+    if (!data || !data.length) { hide('loadingState'); show('errorState'); return; }
+    render(data[0]);
+  } catch(e) { hide('loadingState'); show('errorState'); }
+}
+
+function render(exp) {
+  hide('loadingState'); show('expSection');
+  const etapa = exp.etapa_actual || 0;
+  const pct = PCT[etapa] || 0;
+
+  document.getElementById('expId').textContent = exp.id;
+  document.getElementById('expNombre').textContent = `${exp.nombre_cliente || '—'} ${exp.apellido_cliente || ''}`;
+  document.getElementById('expUni').textContent = exp.universidad || '—';
+  document.getElementById('expPais').textContent = exp.pais_destino || 'Por confirmar';
+
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusTxt');
+  const pill = document.getElementById('statusPill');
+  if (etapa >= 4) {
+    dot.className = 'pill-dot dot-done'; txt.textContent = 'Entregado';
+    pill.className = 'pill pill-done';
+  } else if (etapa > 0) {
+    dot.className = 'pill-dot dot-active'; txt.textContent = 'En proceso';
+  } else {
+    dot.className = 'pill-dot'; dot.style.background='#94a3b8'; txt.textContent = 'Iniciando';
+  }
+
+  setTimeout(() => {
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('pctTxt').textContent = pct + '%';
+  }, 200);
+
+  document.getElementById('etapasContainer').innerHTML = ETAPAS.map(e => {
+    let cls, badge;
+    if (e.id < etapa) { cls='e-done'; badge=`<span class="badge badge-done">✓ Listo</span>`; }
+    else if (e.id === etapa) { cls='e-active'; badge=`<span class="badge badge-active">En proceso</span>`; }
+    else { cls='e-pending'; badge=`<span class="badge badge-pending">Pendiente</span>`; }
+    const nota = (e.id === etapa && exp.nota_actual) ? `<div class="etapa-nota">${exp.nota_actual}</div>` : '';
+    return `<div class="etapa ${cls}">
+      <div class="etapa-icon icon-${e.id < etapa ? 'done' : e.id === etapa ? 'active' : 'pending'}">${e.emoji}</div>
+      <div class="etapa-info"><div class="etapa-h">${e.nombre}</div><div class="etapa-d">${e.desc}</div>${nota}</div>
+      <div class="etapa-right"><div class="etapa-t">${e.tiempo}</div>${badge}</div>
+    </div>`;
+  }).join('');
+
+  if (exp.dhl_guia) {
+    const card = document.getElementById('dhlCard');
+    card.classList.add('visible');
+    document.getElementById('dhlNum').textContent = exp.dhl_guia;
+    document.getElementById('dhlLink').href = `https://www.dhl.com/mx-es/home/rastreo.html?tracking-id=${exp.dhl_guia}`;
+  }
+
+  document.getElementById('wppLink').href = `https://wa.me/17373683464?text=Hola,%20tengo%20una%20duda%20sobre%20mi%20expediente%20${exp.id}`;
+
+  if (exp.fecha_update) {
+    document.getElementById('lastUpdate').textContent = `Última actualización: ${new Date(exp.fecha_update).toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}`;
+  }
+}
+
+function buscar() {
+  const val = document.getElementById('searchInput').value.trim();
+  if (!val) return;
+  history.pushState({}, '', `?id=${encodeURIComponent(val)}`);
+  cargar(val);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('searchInput')?.addEventListener('keydown', e => { if(e.key==='Enter') buscar(); });
+  const id = new URLSearchParams(window.location.search).get('id');
+  if (id) cargar(id); else show('searchSection');
+});
+</script>
+</body>
+</html>
